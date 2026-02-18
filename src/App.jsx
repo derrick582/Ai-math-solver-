@@ -1,0 +1,101 @@
+import React, { useState } from 'react';
+import { Calculator, Book, History, Trash2 } from 'lucide-react';
+import { solveProblem } from './utils/mathSolver';
+import { formulas } from './data/formulas';
+import FormulaList from './components/FormulaList';
+import Solver from './components/Solver';
+
+function App() {
+  const [input, setInput] = useState('');
+  const [result, setResult] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const handleSolve = (e) => {
+    e?.preventDefault();
+    if (!input) return;
+    const solution = solveProblem(input);
+    setResult(solution);
+    if (!solution.error) {
+      setHistory(prev => [solution, ...prev].slice(0, 10));
+    }
+  };
+
+  const selectFormula = (formula) => {
+    if (formula.example) {
+      setInput(formula.example);
+      // Auto solve if example is selected
+      const solution = solveProblem(formula.example);
+      setResult(solution);
+      if (!solution.error) {
+        setHistory(prev => [solution, ...prev].slice(0, 10));
+      }
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans">
+      <header className="bg-blue-600 text-white p-4 shadow-md">
+        <div className="container mx-auto flex items-center gap-2">
+          <Calculator size={24} />
+          <h1 className="text-xl font-bold">AI Math Solver</h1>
+        </div>
+      </header>
+
+      <main className="container mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-6">
+          <Solver
+            input={input}
+            setInput={setInput}
+            handleSolve={handleSolve}
+            result={result}
+          />
+
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div className="flex items-center gap-2 mb-4">
+              <History size={20} className="text-blue-600" />
+              <h2 className="text-lg font-semibold">History</h2>
+              {history.length > 0 && (
+                <button
+                  onClick={() => setHistory([])}
+                  className="ml-auto text-sm text-red-500 hover:text-red-700 flex items-center gap-1"
+                >
+                  <Trash2 size={14} /> Clear
+                </button>
+              )}
+            </div>
+            {history.length === 0 ? (
+              <p className="text-gray-500 text-sm font-medium">No recent calculations.</p>
+            ) : (
+              <div className="space-y-3">
+                {history.map((item, index) => (
+                  <div key={index} className="p-3 bg-gray-50 rounded-lg border border-gray-100 flex justify-between items-center">
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">{item.original}</div>
+                      <div className="font-mono text-blue-700 font-semibold">{item.result}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <FormulaList
+            formulas={formulas}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            onSelect={selectFormula}
+          />
+        </div>
+      </main>
+
+      <footer className="mt-auto p-8 text-center text-gray-500 text-sm">
+        <p>&copy; 2024 AI Math Solver - Offline AI Enabled</p>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
