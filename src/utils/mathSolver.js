@@ -1,15 +1,18 @@
 import { evaluate } from 'mathjs';
+import { formulas } from '../data/formulas';
 
 /**
  * Solves a mathematical problem or evaluates an expression.
  * Handles both direct math expressions and simple natural language queries.
  * @param {string} input
- * @returns {object} { expression, result, error }
+ * @returns {object} { expression, result, error, details: { explanation, steps } }
  */
 export const solveProblem = (input) => {
   if (!input || typeof input !== 'string') return { error: 'Invalid input' };
 
   let processedInput = input.trim().toLowerCase();
+  let formulaInfo = null;
+  let dynamicSteps = [];
 
   // Basic natural language parsing
   // Area of circle: "area of circle with r=5"
@@ -18,6 +21,13 @@ export const solveProblem = (input) => {
     if (rMatch) {
       const r = rMatch[1];
       processedInput = `pi * (${r}^2)`;
+      formulaInfo = formulas.find(f => f.id === 'circle-area');
+      dynamicSteps = [
+        `Identify the radius: r = ${r}`,
+        `Apply the formula: Area = π * ${r}²`,
+        `Calculate ${r}² = ${r*r}`,
+        `Calculate π * ${r*r} ≈ ${(Math.PI * r * r).toFixed(6)}`
+      ];
     }
   }
   // Circumference: "circumference of circle with r=10"
@@ -26,12 +36,24 @@ export const solveProblem = (input) => {
     if (rMatch) {
       const r = rMatch[1];
       processedInput = `2 * pi * ${r}`;
+      formulaInfo = formulas.find(f => f.id === 'circle-circumference');
+      dynamicSteps = [
+        `Identify the radius: r = ${r}`,
+        `Apply the formula: Circumference = 2 * π * ${r}`,
+        `Calculate 2 * ${r} = ${2*r}`,
+        `Calculate π * ${2*r} ≈ ${(Math.PI * 2 * r).toFixed(6)}`
+      ];
     }
   }
   // Square root: "square root of 144"
   else if (processedInput.startsWith('square root of ')) {
-    const num = processedInput.replace('square root of ', '');
-    processedInput = `sqrt(${num})`;
+    const numStr = processedInput.replace('square root of ', '');
+    const num = parseFloat(numStr);
+    processedInput = `sqrt(${numStr})`;
+    dynamicSteps = [
+      `Identify the number to find the square root of: ${numStr}`,
+      `Find a number that, when multiplied by itself, equals ${numStr}`
+    ];
   }
 
   try {
@@ -47,6 +69,10 @@ export const solveProblem = (input) => {
       original: input,
       expression: processedInput,
       result: formattedResult.toString(),
+      details: {
+        explanation: formulaInfo?.explanation || 'Evaluation of mathematical expression.',
+        steps: dynamicSteps.length > 0 ? dynamicSteps : formulaInfo?.steps || ['Analyze the expression.', 'Evaluate terms according to order of operations (PEMDAS).', 'Produce the final result.']
+      }
     };
   } catch (error) {
     console.error('MathJS Error:', error);

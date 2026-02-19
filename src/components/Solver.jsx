@@ -1,5 +1,6 @@
 import React from 'react';
 import { Send, AlertCircle, CheckCircle2 } from 'lucide-react';
+import Explanation from './Explanation';
 
 const Solver = ({ input, setInput, handleSolve, result }) => {
   return (
@@ -56,6 +57,11 @@ const Solver = ({ input, setInput, handleSolve, result }) => {
               )}
             </div>
           </div>
+          {!result.error && result.details && (
+            <div className="mt-4 pt-4 border-t border-green-100">
+              <Explanation details={result.details} />
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -21,6 +21,13 @@ test('handles natural language queries', () => {
   expect(sqrtResult.result).toBe('12');
 });
 
+test('returns educational details', () => {
+  const result = solveProblem('area of circle with r=5');
+  expect(result.details).toBeDefined();
+  expect(result.details.explanation).toContain('area of a circle');
+  expect(result.details.steps.length).toBeGreaterThan(0);
+});
+
 test('handles invalid expressions', () => {
   const result = solveProblem('not a math expression');
   expect(result.error).toBeDefined();
